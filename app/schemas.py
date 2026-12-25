@@ -44,3 +44,32 @@ class AuthResponse(BaseModel):
     token_type: str = "bearer"
     user: UserOut
     shop: ShopOut | None = None
+
+
+class SubscriptionStatusOut(BaseModel):
+    active: bool
+    plan_name: str
+    amount_inr: int
+    status: str
+    expires_at: str | None = None
+    days_remaining: int = 0
+
+
+class CreateOrderOut(BaseModel):
+    order_id: str
+    amount_paise: int
+    currency: str
+    key_id: str
+    shop_name: str
+
+
+class VerifyPaymentRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+class VerifyPaymentOut(BaseModel):
+    success: bool
+    message: str
+    subscription: SubscriptionStatusOut

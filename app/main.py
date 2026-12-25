@@ -8,8 +8,10 @@ from app.models import Shop, User
 
 Base.metadata.create_all(bind=engine)
 from app.schemas import AuthResponse, LoginRequest, RegisterRequest, ShopOut, ShopRegisterRequest, UserOut
+from app.subscription_routes import router as subscription_router
 
 app = FastAPI(title="PrintDesk API")
+app.include_router(subscription_router)
 
 app.add_middleware(
     CORSMiddleware,

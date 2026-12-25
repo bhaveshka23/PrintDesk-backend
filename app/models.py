@@ -35,3 +35,30 @@ class Shop(Base):
     status = Column(String(30), nullable=False, default="active")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class Subscription(Base):
+    __tablename__ = "subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    shop_id = Column(Integer, ForeignKey("shops.id", ondelete="CASCADE"), nullable=False, index=True)
+    plan_name = Column(String(50), nullable=False, default="monthly_400")
+    amount_paise = Column(Integer, nullable=False, default=40000)
+    status = Column(String(30), nullable=False, default="active")
+    starts_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    shop_id = Column(Integer, ForeignKey("shops.id", ondelete="CASCADE"), nullable=False, index=True)
+    razorpay_order_id = Column(String(100), unique=True, nullable=False, index=True)
+    razorpay_payment_id = Column(String(100), nullable=True)
+    razorpay_signature = Column(String(255), nullable=True)
+    amount_paise = Column(Integer, nullable=False, default=40000)
+    currency = Column(String(10), nullable=False, default="INR")
+    status = Column(String(30), nullable=False, default="created")
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
