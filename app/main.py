@@ -1,10 +1,12 @@
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.auth_utils import create_access_token, decode_access_token, hash_password, verify_password
 from app.database.database import Base, SessionLocal, engine
 from app.models import Shop, User
+from app.rate_limit import rate_limit
 
 Base.metadata.create_all(bind=engine)
 from app.schemas import AuthResponse, LoginRequest, RegisterRequest, ShopOut, ShopRegisterRequest, UserOut
@@ -31,11 +33,12 @@ def get_db():
 
 
 @app.get("/health")
-def health_check():
-    return {"status": "ok"}
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "ok", "database": "connected"}
 
 
-@app.post("/api/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+@app.post("/api/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(rate_limit(30, 60))])
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
 
@@ -121,7 +124,7 @@ def register_shop(
     )
 
 
-@app.post("/api/auth/login", response_model=AuthResponse)
+@app.post("/api/auth/login", response_model=AuthResponse, dependencies=[Depends(rate_limit(60, 60))])
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
 

@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.sql import func
 
 from app.database.database import Base
@@ -23,7 +23,7 @@ class Shop(Base):
     __tablename__ = "shops"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     shop_name = Column(String(200), nullable=False)
     owner_name = Column(String(150), nullable=False)
     email = Column(String(255), unique=True, nullable=True)
@@ -34,6 +34,10 @@ class Shop(Base):
     pincode = Column(String(10), nullable=True)
     status = Column(String(30), nullable=False, default="active")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        Index("ix_subscriptions_shop_status_expires", "shop_id", "status", "expires_at"),
+    )
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
@@ -49,6 +53,10 @@ class Subscription(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
+    __table_args__ = (
+        Index("ix_subscriptions_shop_status_expires", "shop_id", "status", "expires_at"),
+    )
+
 
 class Payment(Base):
     __tablename__ = "payments"
@@ -62,3 +70,7 @@ class Payment(Base):
     currency = Column(String(10), nullable=False, default="INR")
     status = Column(String(30), nullable=False, default="created")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        Index("ix_subscriptions_shop_status_expires", "shop_id", "status", "expires_at"),
+    )
