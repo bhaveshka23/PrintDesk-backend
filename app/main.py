@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -5,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.auth_utils import create_access_token, decode_access_token, hash_password, verify_password
 from app.database.database import Base, SessionLocal, engine
-from app.models import Shop, User
+from app.models import Shop, Subscription, User
 from app.rate_limit import rate_limit
 
 Base.metadata.create_all(bind=engine)
@@ -113,6 +114,18 @@ def register_shop(
         status="active",
     )
     db.add(shop)
+    db.flush()
+
+    now = datetime.now(timezone.utc)
+    trial_sub = Subscription(
+        shop_id=shop.id,
+        plan_name="trial_5d",
+        amount_paise=0,
+        status="trial",
+        starts_at=now,
+        expires_at=now + timedelta(days=5),
+    )
+    db.add(trial_sub)
     db.commit()
     db.refresh(shop)
 

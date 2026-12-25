@@ -34,10 +34,6 @@ class Shop(Base):
     pincode = Column(String(10), nullable=True)
     status = Column(String(30), nullable=False, default="active")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-
-    __table_args__ = (
-        Index("ix_subscriptions_shop_status_expires", "shop_id", "status", "expires_at"),
-    )
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
 
@@ -70,7 +66,3 @@ class Payment(Base):
     currency = Column(String(10), nullable=False, default="INR")
     status = Column(String(30), nullable=False, default="created")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-
-    __table_args__ = (
-        Index("ix_subscriptions_shop_status_expires", "shop_id", "status", "expires_at"),
-    )

@@ -75,14 +75,14 @@ def _build_status(sub: Subscription | None) -> SubscriptionStatusOut:
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=timezone.utc)
 
-    is_active = sub.status == "active" and expires_at > now
+    is_active = sub.status in ("active", "trial") and expires_at > now
     days_remaining = max(0, (expires_at - now).days) if is_active else 0
 
     return SubscriptionStatusOut(
         active=is_active,
         plan_name=sub.plan_name,
         amount_inr=sub.amount_paise // 100,
-        status="active" if is_active else "expired",
+        status="trial" if (is_active and sub.status == "trial") else ("active" if is_active else "expired"),
         expires_at=expires_at.isoformat(),
         days_remaining=days_remaining,
     )
