@@ -10,11 +10,15 @@ from app.models import Shop, Subscription, User
 from app.rate_limit import rate_limit
 
 Base.metadata.create_all(bind=engine)
+from app.admin_routes import router as admin_router
+from app.password_reset_routes import router as password_reset_router
 from app.schemas import AuthResponse, LoginRequest, RegisterRequest, ShopOut, ShopRegisterRequest, UserOut
 from app.subscription_routes import router as subscription_router
 
 app = FastAPI(title="PrintDesk API")
 app.include_router(subscription_router)
+app.include_router(admin_router)
+app.include_router(password_reset_router)
 
 app.add_middleware(
     CORSMiddleware,
